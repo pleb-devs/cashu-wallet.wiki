@@ -1,5 +1,5 @@
 
-## `src/styles/css`
+## `src/styles/global.css`
 
 ```css
 @tailwind base;
