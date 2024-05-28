@@ -1,14 +1,38 @@
 ```javascript
-import React, { useState } from "react";
+import useProofStorage from "@/hooks/useProofStorage";
+import { CashuMint, CashuWallet, getEncodedToken } from "@cashu/cashu-ts";
+import React, { useState, useEffect } from "react";
 
 const Wallet = () => {
   const [formData, setFormData] = useState({
-    mintuUrl: "",
+    mintUrl: "",
     mintAmount: "",
     meltInvoice: "",
     swapAmount: "",
     swapToken: "",
   });
+  const [dataOutput, setDataOutput] = useState(null);
+  /**
+   * @type {[CashuWallet|null, React.Dispatch<React.SetStateAction<CashuWallet|null>>]}
+   */
+  const [wallet, setWallet] = useState(null);
+
+  const { addProofs, balance, removeProofs, getProofsByAmount } =
+    useProofStorage();
+
+  useEffect(() => {
+    const storedMintData = JSON.parse(localStorage.getItem("mint"));
+    if (storedMintData) {
+      const { url, keyset } = storedMintData;
+      const mint = new CashuMint(url);
+
+      // initialize wallet with store keyset so we don't have to fetch them again
+      const wallet = new CashuWallet(mint, { keys: keyset, unit: "sat" });
+      setWallet(wallet);
+
+      setFormData((prevData) => ({ ...prevData, mintUrl: url }));
+    }
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -18,36 +42,26 @@ const Wallet = () => {
     }));
   };
 
-  const handleSetMint = () => {
-    console.log("Set Mint:", formData.mintuUrl);
-  };
+  const handleSetMint = async () => {};
 
-  const handleMint = () => {
-    console.log("Mint Amount:", formData.mintAmount);
-  };
+  const handleMint = async () => {};
 
-  const handleMelt = () => {
-    console.log("Melt Invoice:", formData.meltInvoice);
-  };
+  const handleMelt = async () => {};
 
-  const handleSwapSend = () => {
-    console.log("Swap to Send Amount:", formData.swapAmount);
-  };
+  const handleSwapSend = async () => {};
 
-  const handleSwapClaim = () => {
-    console.log("Swap to Claim Token:", formData.swapToken);
-  };
+  const handleSwapClaim = async () => {};
 
   return (
     <main>
       <div className="cashu-operations-container">
         <div className="section">
-          <label htmlFor="mintu-url">Mintu URL:</label>
+          <label htmlFor="mint-url">Mint URL:</label>
           <input
             type="text"
-            name="mintuUrl"
-            className="mintu-url"
-            value={formData.mintuUrl}
+            name="mintUrl"
+            className="mint-url"
+            value={formData.mintUrl}
             onChange={handleChange}
           />
           <button className="mint-connect-button" onClick={handleSetMint}>
@@ -113,9 +127,9 @@ const Wallet = () => {
       </div>
 
       <div className="data-display-container">
-        <h2>Data Display</h2>
+        <h2>Balance: {balance}</h2>
         <pre id="data-output" className="data-output">
-          {JSON.stringify(formData, null, 2)}
+          {JSON.stringify(dataOutput, null, 2)}
         </pre>
       </div>
     </main>
